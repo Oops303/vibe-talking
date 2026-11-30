@@ -1,0 +1,17 @@
+# ===== 语音识别核心 =====
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+av==18.1.1            # 注意：faster-whisper 1.2.1 不兼容 PyAV 19+
+numpy>=1.26
+
+# ===== 音频与输入 =====
+sounddevice==0.5.6
+keyboard==0.13.5
+pyperclip==1.11.0
+
+# ===== GPU 推理（NVIDIA 显卡专用；纯 CPU 环境可删除以下三行）=====
+nvidia-cudnn-cu12==9.28.1.4
+nvidia-cublas-cu12==12.9.2.10
+
+# ===== 可选：麦克风状态诊断（tools/mic_check.py 用）=====
+pycaw
