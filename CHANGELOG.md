@@ -9,7 +9,7 @@
 - 双热键支持：`F9` / `右Ctrl`（可在 config.json 修改），退出键 `Ctrl+Alt+Q`
 - 声音提示：开始（880Hz）/ 成功（1320Hz）/ 失败（330Hz）
 - 剪贴板自动恢复（仅当粘贴内容未被覆盖时）
-- 识别文本生僻标点规范化（﹑﹐﹔︰﹖﹗ → 中文标点）
+- 识别文本生僻标点规范化；保留句尾 。？！…，剥掉首部幻觉标点与尾部未完句逗号
 - 环境引导模块：OpenMP 冲突、cuDNN/cuBLAS dll、HF 镜像
 - config.json 外置配置 + CLI 覆盖（--hotkey / --config / --test）
 - RotatingFileHandler 日志（logs/voice_input.log，1MB × 3）

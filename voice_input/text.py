@@ -10,11 +10,14 @@ PUNCT_MAP = {
     "﹗": "！",   # ﹗ 小型感叹号
 }
 
-_EDGE_PUNCT = "，。！？,.!? "
+# 首部的标点/空白视为幻觉残留，全部剥掉
+_LEADING_JUNK = "，。！？,.!?、；：;: 　"
+# 尾部只剥"句意未完"的标点和空白；。？！… 等句尾标点保留
+_TRAILING_JUNK = "，,、；;：: 　"
 
 
 def normalize_text(text: str) -> str:
-    """标点规范化并去除首尾残留标点"""
+    """标点规范化；剥掉首部幻觉标点与尾部未完句标点，保留句尾 。？！…”"""
     for src, dst in PUNCT_MAP.items():
         text = text.replace(src, dst)
-    return text.strip(_EDGE_PUNCT)
+    return text.lstrip(_LEADING_JUNK).rstrip(_TRAILING_JUNK)
