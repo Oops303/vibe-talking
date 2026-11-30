@@ -12,6 +12,7 @@ import keyboard
 from . import feedback
 from .audio import Recorder
 from .config import Config, load_config
+from .keys import match_hotkey
 from .output import type_text
 from .transcriber import Transcriber
 
@@ -47,7 +48,17 @@ class VoiceInputApp:
         self.busy = False
 
     # ---- 热键回调（keyboard 会传入 event 参数）----
+    def _match(self, event) -> bool:
+        """收紧 keyboard 库的宽松匹配：左右 Ctrl 扫描码相同，需按事件名区分"""
+        name = getattr(event, "name", None)
+        if any(match_hotkey(hk, name) for hk in self.cfg.hotkeys):
+            return True
+        logger.debug("忽略按键事件: %s", name)
+        return False
+
     def start_record(self, _event=None):
+        if not self._match(_event):
+            return
         if self.recorder.active or self.busy:
             return  # 忽略按键自动重复
         self.recorder.start()
@@ -55,6 +66,8 @@ class VoiceInputApp:
         logger.info("● 录音中...")
 
     def stop_record(self, _event=None):
+        if not self._match(_event):
+            return
         if not self.recorder.active:
             return
         audio = self.recorder.stop()

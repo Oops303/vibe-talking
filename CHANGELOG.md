@@ -2,6 +2,12 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.1] - 2026-11-30
+
+### Fixed
+- 左 Ctrl 不再误触发语音输入：keyboard 库对左右 Ctrl 返回相同扫描码导致热键匹配过宽，
+  现按事件名精确区分左右侧按键（新增 voice_input/keys.py）
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

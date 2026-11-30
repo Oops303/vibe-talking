@@ -84,6 +84,7 @@ voice-input/
 | 症状 | 处理 |
 |---|---|
 | 按热键无反应 | 看日志有无记录；进程可能没启动（任务管理器查 `pythonw.exe`）；笔记本试 `Fn+Esc` 切换 Fn-lock |
+| 左Ctrl 误触发/不触发 | 左右 Ctrl 扫描码相同，靠事件名区分（keys.py）；如遇本地化名称问题，把日志中 `忽略按键事件` 的名称告诉我 |
 | 录音后识别为空 | 运行 `python tools/mic_check.py` 检查麦克风电平/静音；靠近点说 |
 | OMP Error #15 | bootstrap 已处理（`KMP_DUPLICATE_LIB_OK`）；若仍出现，检查是否有多个 numpy |
 | CUDA 报错 | 运行 `python tools/gpu_check.py`；或 config 改 `device: "cpu"`, `compute_type: "int8"` |
