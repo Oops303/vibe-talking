@@ -8,13 +8,13 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from voice_input.bootstrap import setup
+from vibe_talking.bootstrap import setup
 
 setup()
 
 import ctranslate2  # noqa: E402
-from voice_input.config import load_config  # noqa: E402
-from voice_input.transcriber import Transcriber  # noqa: E402
+from vibe_talking.config import load_config  # noqa: E402
+from vibe_talking.transcriber import Transcriber  # noqa: E402
 
 print("CUDA devices:", ctranslate2.get_cuda_device_count())
 

@@ -9,14 +9,14 @@ import time
 
 import keyboard
 
-from . import feedback
+from . import __version__, feedback
 from .audio import Recorder
 from .config import Config, load_config
 from .keys import match_hotkey
 from .output import type_text
 from .transcriber import Transcriber
 
-logger = logging.getLogger("voice_input")
+logger = logging.getLogger("vibe_talking")
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_DIR = os.path.join(PROJECT_ROOT, "logs")
@@ -29,7 +29,7 @@ def setup_logging():
     root.setLevel(logging.INFO)
 
     fh = logging.handlers.RotatingFileHandler(
-        os.path.join(LOG_DIR, "voice_input.log"),
+        os.path.join(LOG_DIR, "vibe-talking.log"),
         maxBytes=1_000_000, backupCount=3, encoding="utf-8")
     fh.setFormatter(fmt)
     root.addHandler(fh)
@@ -40,7 +40,7 @@ def setup_logging():
         root.addHandler(ch)
 
 
-class VoiceInputApp:
+class VibeTalkingApp:
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.recorder = Recorder(cfg.sample_rate)
@@ -108,7 +108,7 @@ class VoiceInputApp:
         logger.info("已退出。")
 
 
-def self_test(app: VoiceInputApp, seconds: float = 3.0):
+def self_test(app: VibeTalkingApp, seconds: float = 3.0):
     """录音并识别，用于验证麦克风/模型/识别链路"""
     logger.info("自测：录音 %.0f 秒，请说话 ...", seconds)
     app.recorder.start()
@@ -124,7 +124,7 @@ def self_test(app: VoiceInputApp, seconds: float = 3.0):
 def main(argv=None):
     setup_logging()
     parser = argparse.ArgumentParser(
-        prog="voice_input", description="Windows 离线语音输入工具（按住热键说话，松开自动上屏）")
+        prog="vibe-talking", description="Windows 离线语音输入工具（按住热键说话，松开自动上屏）")
     parser.add_argument("--config", default=os.path.join(PROJECT_ROOT, "config.json"),
                         help="配置文件路径（默认项目根目录 config.json）")
     parser.add_argument("--test", action="store_true", help="录 3 秒并识别后退出（自测）")
@@ -136,9 +136,9 @@ def main(argv=None):
     if args.hotkeys:
         cfg.hotkeys = args.hotkeys
 
-    logger.info("voice_input v启动，配置文件：%s（%s）",
+    logger.info("vibe-talking v%s 启动，配置文件：%s（%s）", __version__,
                 args.config, "存在" if os.path.isfile(args.config) else "不存在，使用默认值")
-    app = VoiceInputApp(cfg)
+    app = VibeTalkingApp(cfg)
 
     if args.test:
         self_test(app)

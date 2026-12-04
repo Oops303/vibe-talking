@@ -1,6 +1,6 @@
 import json
 
-from voice_input.config import Config, load_config
+from vibe_talking.config import Config, load_config
 
 
 def test_defaults():

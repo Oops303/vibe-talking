@@ -1,4 +1,10 @@
 @echo off
-rem voice_input: start in background (no window)
-start "" "%~dp0..\..\pythonw.exe" "%~dp0run.py" 2>nul
-if errorlevel 1 start "" pythonw "%~dp0run.py"
+rem vibe-talking: start in background (no window)
+set "ROOT=%~dp0"
+where pythonw.exe >nul 2>nul
+if errorlevel 1 goto :anaconda
+start "" pythonw "%ROOT%run.py"
+goto :eof
+
+:anaconda
+start "" "C:\ProgramData\anaconda3\pythonw.exe" "%ROOT%run.py"

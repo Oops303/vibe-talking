@@ -8,7 +8,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from voice_input.bootstrap import setup
+from vibe_talking.bootstrap import setup
 
 setup()
 

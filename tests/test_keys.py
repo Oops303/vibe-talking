@@ -1,4 +1,4 @@
-from voice_input.keys import match_hotkey
+from vibe_talking.keys import match_hotkey
 
 
 def test_right_ctrl_not_matched_by_left():

@@ -1,4 +1,7 @@
-# voice-input — Windows 离线语音输入工具
+# vibe-talking — Windows 离线语音输入工具
+
+> 命名约定（跨 Windows / macOS / Linux 统一）：仓库、目录、发行名、CLI 命令、日志文件名用**中横线** `vibe-talking`；
+> 可导入的 Python 包与模块内标识符用**下划线** `vibe_talking`（中横线在 import 语法里非法）；环境变量用 `VIBE_TALKING_*`。
 
 按住热键说话，松开后**本地 GPU 离线识别**并自动把文字输入到当前窗口。不联网、不上传语音。
 
@@ -14,8 +17,7 @@ pip install -r requirements.txt      # 有 NVIDIA 显卡
 pip install -r requirements-dev.txt  # 开发/测试（含 pytest）
 
 # 2. 自测（录 3 秒并识别，验证麦克风+模型+识别链路）
-python run.py --test
-
+python run.py --test     # 等价写法：python -m vibe_talking --test
 # 3. 启动（后台运行，无窗口）
 pythonw run.py        # 或双击 start.vbs
 ```
@@ -35,8 +37,9 @@ pythonw run.py        # 或双击 start.vbs
 ## 开机自启
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install_autostart.ps1    # 安装
-powershell -ExecutionPolicy Bypass -File scripts\uninstall_autostart.ps1  # 卸载并结束进程
+powershell -ExecutionPolicy Bypass -File scripts\install_autostart.ps1    # 安装（写入 Startup\vibe-talking.vbs）
+powershell -ExecutionPolicy Bypass -File scripts\uninstall_autostart.ps1  # 卸载并结束进程（含旧名 voice_input.vbs）
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1               # 立即后台启动
 ```
 
 ## 配置（config.json）
@@ -58,11 +61,13 @@ powershell -ExecutionPolicy Bypass -File scripts\uninstall_autostart.ps1  # 卸�
 ## 项目结构
 
 ```
-voice-input/
+vibe-talking/            # 目录/仓库名：中横线
 ├── run.py               # 入口：python run.py [--test] [--hotkey ...]
+├── pyproject.toml       # 发行名 vibe-talking + CLI 命令 vibe-talking
 ├── config.json          # 配置（改这里，不用动代码）
 ├── requirements.txt     # 运行依赖（版本已锁定）
-├── voice_input/         # 核心包
+├── start.vbs / start.bat # 双击后台启动（路径相对自身，改名后仍可用）
+├── vibe_talking/        # 核心包（包名：下划线）
 │   ├── bootstrap.py     # 环境引导（OpenMP/GPU dll/HF 镜像）
 │   ├── config.py        # 配置加载
 │   ├── audio.py         # 麦克风录音
@@ -71,20 +76,20 @@ voice-input/
 │   ├── output.py        # 剪贴板粘贴上屏
 │   ├── feedback.py      # 声音提示
 │   └── app.py           # 热键调度主逻辑
-├── scripts/             # 开机自启安装/卸载
+├── scripts/             # 开机自启安装/卸载 + start.ps1
 ├── tools/               # 运维自检（gpu_check / mic_check）
 ├── tests/               # 单元测试
-└── logs/                # 运行日志（自动创建，已 gitignore）
+└── logs/                # 运行日志 vibe-talking.log（自动创建，已 gitignore）
 ```
 
 ## 日志与排障
 
-日志：`logs/voice_input.log`（1MB × 3 自动轮转）。
+日志：`logs/vibe-talking.log`（1MB × 3 自动轮转）。
 
 | 症状 | 处理 |
 |---|---|
-| 按热键无反应 | 看日志有无记录；进程可能没启动（任务管理器查 `pythonw.exe`）；笔记本试 `Fn+Esc` 切换 Fn-lock |
-| 左Ctrl 误触发/不触发 | 左右 Ctrl 扫描码相同，靠事件名区分（keys.py）；如遇本地化名称问题，把日志中 `忽略按键事件` 的名称告诉我 |
+| 按热键无反应 | 看日志有无记录；进程可能没启动（任务管理器查 `pythonw.exe`，并确认只有一个实例）；笔记本试 `Fn+Esc` 切换 Fn-lock |
+| 左Ctrl 误触发/不触发 | 左右 Ctrl 扫描码相同，靠事件名区分（vibe_talking/keys.py）；如遇本地化名称问题，把日志中 `忽略按键事件` 的名称告诉我 |
 | 录音后识别为空 | 运行 `python tools/mic_check.py` 检查麦克风电平/静音；靠近点说 |
 | OMP Error #15 | bootstrap 已处理（`KMP_DUPLICATE_LIB_OK`）；若仍出现，检查是否有多个 numpy |
 | CUDA 报错 | 运行 `python tools/gpu_check.py`；或 config 改 `device: "cpu"`, `compute_type: "int8"` |
@@ -104,7 +109,7 @@ voice-input/
 ### 发布流程
 1. 改代码 → 跑测试 `pytest`
 2. `python run.py --test` 实测
-3. 更新 `CHANGELOG.md` 与 `voice_input/__init__.py` 中的版本号
+3. 更新 `CHANGELOG.md` 与 `vibe_talking/__init__.py` 中的版本号（`pyproject.toml` 从此处自动读取）
 4. `git commit` + `git tag v0.x.y`
 
 ### 测试

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# 发行名/仓库名/CLI 用中横线（PEP 503 归一化）；可导入的包目录用下划线 vibe_talking/
+name = "vibe-talking"
+dynamic = ["version"]
+description = "Windows 离线语音输入工具：按住热键说话，松开后本地 GPU 离线识别并上屏"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "faster-whisper>=1.2",
+  "ctranslate2>=4.9",
+  "av>=18.1,<19",
+  "numpy>=1.26",
+  "sounddevice>=0.5",
+  "keyboard>=0.13.5; sys_platform == 'win32'",
+  "pyperclip>=1.9",
+]
+
+[project.optional-dependencies]
+gpu = ["nvidia-cudnn-cu12", "nvidia-cublas-cu12"]
+dev = ["pytest"]
+
+[project.scripts]
+vibe-talking = "vibe_talking.app:main"
+
+[tool.setuptools]
+packages = ["vibe_talking"]
+
+[tool.setuptools.dynamic]
+version = { attr = "vibe_talking.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

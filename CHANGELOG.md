@@ -2,6 +2,21 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-12-04
+
+### Changed
+- 项目改名 `voice-input` → `vibe-talking`，并统一命名约定（跨 Windows/macOS/Linux）：
+  目录/仓库/发行名/CLI/日志名用中横线 `vibe-talking`，可导入包用下划线 `vibe_talking`
+- Python 包 `voice_input/` → `vibe_talking/`（中横线不能用于 import）；类 `VoiceInputApp` → `VibeTalkingApp`
+- 日志文件 `logs/voice_input.log` → `logs/vibe-talking.log`（旧日志已改名保留）；logger 名、argparse prog 同步
+- 开机自启改为 `Startup\vibe-talking.vbs`；`uninstall_autostart.ps1` 兼容清理旧名 vbs 与旧路径进程
+- `start.vbs` / `start.bat` 改为相对自身目录解析路径，目录再改名/搬家不会失效
+- 新增 `pyproject.toml`（发行名 `vibe-talking`、`vibe-talking` 命令行入口、版本单源为 `vibe_talking/__version__`）与 `scripts/start.ps1`
+- 修复脚本编码兼容：`.ps1` 改为 UTF-8 **带 BOM** 保存，`start.vbs` 注释改为纯 ASCII（Windows PowerShell 5.1 / WSH 会按 GBK 解读无 BOM 的 UTF-8，中文注释会吃掉换行导致语法错误）
+
+### Removed
+- 删除家目录兼容入口 `C:\Users\teadr\voice_input.py`（已由 start.vbs / 自启代替）
+
 ## [0.1.1] - 2026-11-30
 
 ### Fixed

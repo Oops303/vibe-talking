@@ -1,4 +1,4 @@
-from voice_input.text import normalize_text
+from vibe_talking.text import normalize_text
 
 
 def test_normalize_odd_punctuation():
