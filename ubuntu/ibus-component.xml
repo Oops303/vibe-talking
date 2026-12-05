@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component>
+    <name>org.freedesktop.IBus.VibeTalking</name>
+    <description>Offline push-to-talk dictation</description>
+    <exec>/usr/lib/vibe-talking/vibe-talking-ibus</exec>
+    <textdomain>vibe-talking</textdomain>
+    <version>1.0.0</version>
+    <license>MIT</license>
+    <author>vibe-talking contributors</author>
+    <homepage>https://github.com/Oops303/vibe-talking</homepage>
+    <engines>
+        <engine>
+            <name>vibe-talking</name>
+            <longname>Vibe Talking</longname>
+            <description>Hold F9 or right Control to dictate</description>
+            <language>zh</language>
+            <license>MIT</license>
+            <author>vibe-talking contributors</author>
+            <icon>audio-input-microphone</icon>
+            <layout>default</layout>
+            <rank>0</rank>
+        </engine>
+    </engines>
+</component>

@@ -1,5 +1,6 @@
 """Resolve Whisper models in the project or portable application's cache."""
 import logging
+import os
 from pathlib import Path
 import sys
 
@@ -10,6 +11,9 @@ logger = logging.getLogger(__name__)
 
 
 def cache_directory() -> Path:
+    if sys.platform.startswith("linux"):
+        user_cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+        return user_cache / "vibe-talking" / "models"
     if getattr(sys, "frozen", False):
         root = Path(sys.executable).resolve().parent
         # Share the checkout's cache when running the executable built into dist/.

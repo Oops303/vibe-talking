@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+modules=/usr/lib/vibe-talking/python
+export PYTHONPATH="$modules${PYTHONPATH:+:$PYTHONPATH}"
+export LD_LIBRARY_PATH="$modules/nvidia/cublas/lib:$modules/nvidia/cudnn/lib:$modules/nvidia/cuda_nvrtc/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec /usr/bin/python3 -m vibe_talking.ibus_engine "$@"

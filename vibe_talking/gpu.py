@@ -1,6 +1,7 @@
-"""Windows CUDA detection and model selection for speech recognition."""
+"""CUDA detection and model selection for Windows and Linux."""
 import ctypes
 from dataclasses import dataclass
+import sys
 
 
 @dataclass(frozen=True)
@@ -12,7 +13,7 @@ class CudaGpu:
 
 def cuda_devices() -> list[CudaGpu]:
     try:
-        driver = ctypes.WinDLL("nvcuda.dll")
+        driver = ctypes.CDLL("libcuda.so.1") if sys.platform.startswith("linux") else ctypes.WinDLL("nvcuda.dll")
     except OSError as error:
         raise RuntimeError("未找到 NVIDIA CUDA 驱动。请安装或更新 NVIDIA 显卡驱动。") from error
 
@@ -34,6 +35,13 @@ def cuda_devices() -> list[CudaGpu]:
 
 
 def check_cuda_libraries():
+    if sys.platform.startswith("linux"):
+        for library in ("libcublasLt.so.12", "libcublas.so.12", "libcudnn.so.9", "libcudnn_ops.so.9"):
+            try:
+                ctypes.CDLL(library, mode=ctypes.RTLD_GLOBAL)
+            except OSError as error:
+                raise RuntimeError(f"无法加载 {library}，请通过已安装的 Ubuntu 启动器运行。") from error
+        return
     for library in ("cublas64_12.dll", "cublasLt64_12.dll", "cudnn64_9.dll", "cudnn_ops64_9.dll"):
         try:
             ctypes.WinDLL(library)
