@@ -1,6 +1,10 @@
-' vibe-talking: start in background (no window)
-' Paths resolve from this script's own folder, so renaming/moving the project keeps working.
-' NOTE: keep this file ASCII-only (WSH reads .vbs as the ANSI/GBK codepage on zh-CN Windows).
+' Start silently after setup. Open the console launcher if setup is still needed.
 Set fso = CreateObject("Scripting.FileSystemObject")
+Set shell = CreateObject("WScript.Shell")
 root = fso.GetParentFolderName(WScript.ScriptFullName)
-CreateObject("Wscript.Shell").Run """C:\ProgramData\anaconda3\pythonw.exe"" """ & root & "\run.py""", 0, False
+pythonw = fso.BuildPath(root, ".venv\Scripts\pythonw.exe")
+If fso.FileExists(pythonw) Then
+    shell.Run """" & pythonw & """ """ & fso.BuildPath(root, "run.py") & """", 0, False
+Else
+    shell.Run """" & fso.BuildPath(root, "start.bat") & """", 1, False
+End If

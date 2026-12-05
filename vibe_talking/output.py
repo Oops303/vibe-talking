@@ -1,33 +1,62 @@
-"""文字上屏：剪贴板 + Ctrl+V 粘贴（比逐字模拟快且不丢字）"""
+"""仅在最初的输入目标仍有焦点时发送 Ctrl+V。"""
+import ctypes
+from ctypes import wintypes
 import logging
-import threading
 import time
-
-import keyboard
-import pyperclip
 
 logger = logging.getLogger(__name__)
 
 
-def type_text(text: str, restore_delay: float = 0.4):
-    """把文字粘贴到当前窗口，随后恢复原剪贴板内容"""
-    old = None
-    try:
-        old = pyperclip.paste()
-    except Exception:
-        logger.debug("读取剪贴板失败", exc_info=True)
+class GuiThreadInfo(ctypes.Structure):
+    _fields_ = [
+        ("size", wintypes.DWORD),
+        ("flags", wintypes.DWORD),
+        ("active", wintypes.HWND),
+        ("focus", wintypes.HWND),
+        ("capture", wintypes.HWND),
+        ("menu_owner", wintypes.HWND),
+        ("move_size", wintypes.HWND),
+        ("caret", wintypes.HWND),
+        ("caret_rect", wintypes.RECT),
+    ]
+
+
+def focused_target():
+    info = GuiThreadInfo()
+    info.size = ctypes.sizeof(info)
+    if ctypes.windll.user32.GetGUIThreadInfo(0, ctypes.byref(info)) and info.active:
+        return info.active, info.focus
+    return None
+
+
+def clipboard_sequence():
+    return ctypes.windll.user32.GetClipboardSequenceNumber()
+
+
+def type_text(text: str, target, restore_delay: float = 0.4) -> bool:
+    """发送粘贴快捷键，并在剪贴板内容仍属于本次操作时恢复原文。"""
+    import keyboard
+    import pyperclip
+
+    if target is None or focused_target() != target:
+        return False
+
+    previous_sequence = clipboard_sequence()
+    previous_text = pyperclip.paste()
+    if clipboard_sequence() != previous_sequence:
+        return False
 
     pyperclip.copy(text)
-    keyboard.send("ctrl+v")
-
-    if old is not None:
-        def restore():
-            time.sleep(restore_delay)
-            try:
-                # 仅当剪贴板仍是本次内容时才恢复，避免覆盖用户的新复制
-                if pyperclip.paste() == text:
-                    pyperclip.copy(old)
-            except Exception:
-                logger.debug("恢复剪贴板失败", exc_info=True)
-
-        threading.Thread(target=restore, daemon=True).start()
+    paste_sequence = clipboard_sequence()
+    try:
+        if focused_target() != target or clipboard_sequence() != paste_sequence:
+            return False
+        keyboard.send("ctrl+v")
+        time.sleep(restore_delay)
+        return True
+    finally:
+        try:
+            if clipboard_sequence() == paste_sequence and pyperclip.paste() == text:
+                pyperclip.copy(previous_text)
+        except Exception:
+            logger.warning("恢复剪贴板失败")

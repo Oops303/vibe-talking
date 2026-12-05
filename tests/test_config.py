@@ -5,7 +5,7 @@ from vibe_talking.config import Config, load_config
 
 def test_defaults():
     cfg = load_config(None)
-    assert cfg.model_size == "medium"
+    assert (cfg.model_size, cfg.device, cfg.compute_type) == ("auto", "cuda", "auto")
     assert "f9" in cfg.hotkeys
     assert cfg.sample_rate == 16000
 

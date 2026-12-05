@@ -8,9 +8,9 @@ from dataclasses import dataclass, field
 @dataclass
 class Config:
     # ---- 识别 ----
-    model_size: str = "medium"       # tiny / base / small / medium / large-v3
-    device: str = "cuda"             # cuda / cpu
-    compute_type: str = "float16"    # GPU: float16；CPU: int8
+    model_size: str = "auto"         # 根据显存自动选择，或指定 Whisper 模型
+    device: str = "cuda"
+    compute_type: str = "auto"      # 优先采用 GPU 支持的 int8_float16
     language: str = "zh"             # zh / en / 留空则自动检测
     initial_prompt: str = "以下是普通话句子，请使用简体中文，标点符号使用逗号和句号。"
 

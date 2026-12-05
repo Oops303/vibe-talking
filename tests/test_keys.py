@@ -22,6 +22,8 @@ def test_plain_key():
     assert match_hotkey("f9", "f9")
     assert not match_hotkey("f9", "f10")
     assert not match_hotkey("f9", "left ctrl")
+    assert not match_hotkey("f1", "f10")
+    assert match_hotkey("right", "right")
 
 
 def test_left_variant():

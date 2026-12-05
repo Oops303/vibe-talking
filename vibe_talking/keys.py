@@ -25,6 +25,8 @@ def match_hotkey(hotkey: str, event_name) -> bool:
         return False
     name = str(event_name).lower().replace(" ", "")
     hk = str(hotkey).lower().replace(" ", "")
+    if hk and name == hk:
+        return True
 
     side = ""
     for s in ("right", "left"):
@@ -33,13 +35,10 @@ def match_hotkey(hotkey: str, event_name) -> bool:
             hk = hk[len(s):]
             break
 
-    if side:
-        if not any(marker in name for marker in _SIDE_MARKERS[side]):
-            return False
-
-    if hk:
-        synonyms = _BASE_SYNONYMS.get(hk, (hk,))
-        if not any(syn in name for syn in synonyms):
-            return False
-
-    return True
+    aliases = _BASE_SYNONYMS.get(hk, (hk,))
+    if side and hk:
+        return any(name == marker + alias for marker in _SIDE_MARKERS[side] for alias in aliases)
+    if hk in _BASE_SYNONYMS:
+        return any(name == marker + alias for marker in ("", "left", "right", "左", "右")
+                   for alias in aliases)
+    return False

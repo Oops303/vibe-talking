@@ -5,6 +5,8 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 from .config import Config
+from .gpu import select_gpu
+from .model_cache import resolve_model
 from .text import normalize_text
 
 logger = logging.getLogger(__name__)
@@ -12,11 +14,17 @@ logger = logging.getLogger(__name__)
 
 class Transcriber:
     def __init__(self, cfg: Config):
-        logger.info("正在加载模型 %s (%s, %s) ...",
-                    cfg.model_size, cfg.device, cfg.compute_type)
+        if cfg.device != "cuda":
+            raise ValueError('试用版需要 NVIDIA GPU，请将 config.json 的 device 设为 "cuda"。')
+        gpu, model_size, compute_type = select_gpu(cfg.model_size, cfg.compute_type)
+        logger.info("已选择 %s（CUDA %d，%d MiB 显存）和模型 %s（%s）",
+                    gpu.name, gpu.index, gpu.memory_mib, model_size, compute_type)
+        model_path = resolve_model(model_size)
+        logger.info("正在加载模型 %s。", model_size)
         self.cfg = cfg
         self.model = WhisperModel(
-            cfg.model_size, device=cfg.device, compute_type=cfg.compute_type)
+            str(model_path), device="cuda", device_index=gpu.index, compute_type=compute_type,
+            local_files_only=True)
         logger.info("模型加载完成")
 
     def transcribe(self, audio: np.ndarray) -> str:
