@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>vibe-talking</string>
+    <key>CFBundleDisplayName</key>
+    <string>vibe-talking</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.oops303.vibe-talking</string>
+    <key>CFBundleExecutable</key>
+    <string>VibeTalking</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>按住听写热键时录音，并在本机将语音转换成文字。</string>
+</dict>
+</plist>

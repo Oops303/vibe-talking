@@ -1,5 +1,7 @@
 # vibe-talking — Windows 离线语音输入工具
 
+[macOS 菜单栏试用版和构建说明](macos/README.md)
+
 > 命名约定（跨 Windows / macOS / Linux 统一）：仓库、目录、发行名、CLI 命令、日志文件名用**中横线** `vibe-talking`；
 > 可导入的 Python 包与模块内标识符用**下划线** `vibe_talking`（中横线在 import 语法里非法）；环境变量用 `VIBE_TALKING_*`。
 
