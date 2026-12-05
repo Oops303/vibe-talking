@@ -1,6 +1,14 @@
-# vibe-talking — Windows 离线语音输入工具
+# vibe-talking — 离线语音输入
 
-[macOS 菜单栏试用版和构建说明](macos/README.md)
+| 平台 | 安装产物 | 试用范围 |
+|---|---|---|
+| Windows | `vibe-talking-windows-x64.zip` | Windows 10/11 x64，NVIDIA CUDA。见下方。 |
+| macOS | `vibe-talking-macos-arm64.zip` | Apple Silicon、macOS 14+，Metal。[使用与构建](macos/README.md) |
+| Ubuntu | `vibe-talking_<版本>_amd64.deb` | Ubuntu 26.04、GNOME Wayland、NVIDIA CUDA。[使用与构建](ubuntu/README.md) |
+
+`master` 维护三端源码。平台改动在各自开发分支通过验证后合入。GitHub Actions 分别构建三个安装包，`vX.Y.Z` 标签让三个包使用同一版本号。实机验证通过后，将同一构建的三个包放进一个 GitHub Release。
+
+## Windows 使用说明
 
 > 命名约定（跨 Windows / macOS / Linux 统一）：仓库、目录、发行名、CLI 命令、日志文件名用**中横线** `vibe-talking`；
 > 可导入的 Python 包与模块内标识符用**下划线** `vibe_talking`（中横线在 import 语法里非法）；环境变量用 `VIBE_TALKING_*`。

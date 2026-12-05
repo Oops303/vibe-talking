@@ -127,7 +127,8 @@ def register_engine(bus, session):
             session.cancel(self)
             self.focus += 1
             self.context = object_path if client != "fake" else None
-            session.warm_up()
+            if self.context:
+                session.warm_up()
 
         def do_focus_out_id(self, object_path):
             if object_path == self.context:

@@ -1,0 +1,95 @@
+name: Build platform packages
+
+on:
+  push:
+    branches: [master, ubuntu-app]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python scripts/release_version.py
+      - name: Build Windows ZIP
+        shell: pwsh
+        run: ./scripts/build_trial.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vibe-talking-windows-x64
+          path: dist/vibe-talking-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 scripts/release_version.py
+      - name: Check Metal toolchain
+        run: |
+          if ! xcrun --sdk macosx metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+      - name: Build macOS ZIP
+        run: bash macos/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vibe-talking-macos-arm64
+          path: dist/macos/vibe-talking-macos-arm64.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  ubuntu:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install package and IBus test dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git python3-venv python3-gi gir1.2-ibus-1.0 libportaudio2 \
+            libgomp1 ibus dbus-x11 xvfb xauth
+      - uses: actions/checkout@v6
+      - run: python3 scripts/release_version.py
+      - name: Build and install the Ubuntu package
+        run: |
+          bash ubuntu/build.sh
+          dpkg -i dist/ubuntu/*.deb
+          /usr/lib/vibe-talking/vibe-talking-ibus --check
+      - name: Check that IBus can start and select the input source
+        run: |
+          PYTHONPATH=/usr/lib/vibe-talking/python dbus-run-session -- python3 ubuntu/smoke_ibus.py
+          dbus-run-session -- xvfb-run -a bash -eu -c '
+            ibus-daemon --daemonize --single --xim
+            for attempt in {1..20}; do
+                if ibus list-engine | grep -Fq vibe-talking; then
+                    ibus engine vibe-talking
+                    test "$(ibus engine)" = vibe-talking
+                    exit 0
+                fi
+                sleep 1
+            done
+            exit 1
+          '
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vibe-talking-ubuntu-amd64
+          path: dist/ubuntu/*.deb
+          if-no-files-found: error
+          compression-level: 0

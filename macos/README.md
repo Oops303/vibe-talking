@@ -20,7 +20,7 @@ bash macos/build.sh
 
 输出为 `dist/macos/vibe-talking.app` 和 `dist/macos/vibe-talking-macos-arm64.zip`。脚本构建并内置固定版本的 whisper.cpp，验证临时签名，并运行模型缓存自测。遇到 Xcode Metal 编译器缺失时，运行 `xcodebuild -downloadComponent MetalToolchain` 后重试。
 
-`macos-app` 分支推送后，GitHub Actions 的 **Build macOS app** 会在 Apple Silicon runner 上构建并上传 ZIP。这个试用包只有临时签名，正式分发需用 Developer ID 签名并公证。
+统一的 GitHub Actions 工作流 **Build platform packages** 会在 Apple Silicon runner 上构建并上传 macOS ZIP。这个试用包只有临时签名，正式分发需用 Developer ID 签名并公证。
 
 ## 实机验收
 
