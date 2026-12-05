@@ -22,7 +22,8 @@ if [[ ! -f "$source/CMakeLists.txt" ]]; then
     archive="$build/whisper.cpp-v1.9.5.tar.gz"
     curl --fail --location --silent --show-error --retry 3 \
         'https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.5.tar.gz' -o "$archive"
-    tar -xzf "$archive" -C "$build"
+    mkdir -p "$source"
+    tar -xzf "$archive" --strip-components 1 -C "$source"
 fi
 
 cmake -S "$source" -B "$build/whisper" -DCMAKE_BUILD_TYPE=Release \
