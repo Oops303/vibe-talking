@@ -41,5 +41,5 @@ Description: Offline GPU push-to-talk dictation for Ubuntu
  An IBus input source using Whisper and NVIDIA CUDA.
 EOF
 
-PYTHONPATH="$app/python" /usr/bin/python3 -m vibe_talking.ibus_engine --check
+PYTHONPATH="$app/python" /usr/bin/python3 -P -m vibe_talking.ibus_engine --check
 dpkg-deb --root-owner-group -Zzstd --build "$stage" "$dist/vibe-talking_${version}_amd64.deb"

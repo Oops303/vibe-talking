@@ -1,6 +1,8 @@
 """Wayland dictation through an explicitly selected IBus input source."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import ctypes
+from importlib.util import find_spec
 from itertools import count
 import logging
 import os
@@ -52,9 +54,9 @@ class Dictation:
         if self.model is None:
             self.warm_up()
             return
-        from .audio import Recorder
-
         try:
+            from .audio import Recorder
+
             recorder = Recorder(self.cfg.sample_rate)
             recorder.start()
         except Exception:
@@ -181,9 +183,12 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true", help="检查 IBus 和识别依赖，不打开麦克风")
     args = parser.parse_args(argv)
     if args.check:
-        from . import audio, transcriber  # noqa: F401
+        from . import transcriber  # noqa: F401
 
         assert IBus.Engine and IBus.InputHints.PRIVATE
+        if find_spec("sounddevice") is None:
+            raise RuntimeError("找不到录音依赖 sounddevice。")
+        ctypes.CDLL("libportaudio.so.2")
         print("vibe-talking Ubuntu: OK")
         return 0
 
