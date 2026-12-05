@@ -172,7 +172,7 @@ final class DictationApp: NSObject, NSApplicationDelegate {
         }, userInfo: Unmanaged.passUnretained(self).toOpaque()),
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0) else { return }
         tap = port
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, kCFRunLoopCommonModes)
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)
     }
 
