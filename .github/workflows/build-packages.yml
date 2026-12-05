@@ -67,7 +67,7 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates git python3-venv python3-gi gir1.2-ibus-1.0 libportaudio2 \
-            libgomp1 ibus dbus-x11 xvfb xauth
+            libgomp1 ibus iso-codes dbus-x11 xvfb xauth
       - uses: actions/checkout@v6
       - run: python3 scripts/release_version.py
       - name: Build and install the Ubuntu package
@@ -79,16 +79,14 @@ jobs:
         run: |
           PYTHONPATH=/usr/lib/vibe-talking/python dbus-run-session -- python3 ubuntu/smoke_ibus.py
           dbus-run-session -- xvfb-run -a bash -eu -c '
-            ibus-daemon --daemonize --single --xim
-            for attempt in {1..20}; do
-                if ibus list-engine | grep -Fq vibe-talking; then
-                    ibus engine vibe-talking
-                    test "$(ibus engine)" = vibe-talking
-                    exit 0
-                fi
-                sleep 1
-            done
-            exit 1
+            export XDG_RUNTIME_DIR=$(mktemp -d)
+            export IBUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/ibus.sock
+            export PYTHONPATH=/usr/lib/vibe-talking/python
+            unset IBUS_USE_PORTAL
+            ibus-daemon --single --cache=refresh --address="$IBUS_ADDRESS" &
+            daemon=$!
+            trap '\''kill "$daemon" 2>/dev/null || true'\'' EXIT
+            python3 ubuntu/smoke_ibus.py --installed
           '
       - uses: actions/upload-artifact@v7
         with:

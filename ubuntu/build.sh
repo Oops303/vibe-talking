@@ -42,4 +42,4 @@ Description: Offline GPU push-to-talk dictation for Ubuntu
 EOF
 
 PYTHONPATH="$app/python" /usr/bin/python3 -P -m vibe_talking.ibus_engine --check
-dpkg-deb --root-owner-group -Zzstd --build "$stage" "$dist/vibe-talking_${version}_amd64.deb"
+dpkg-deb --root-owner-group -Zzstd -z1 --threads-max=2 --build "$stage" "$dist/vibe-talking_${version}_amd64.deb"

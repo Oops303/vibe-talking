@@ -1,12 +1,38 @@
 """Exercise the native IBus factory and key dispatch on a private D-Bus session."""
+import sys
+import time
 from types import SimpleNamespace
 
 from vibe_talking.ibus_engine import ENGINE, IBus, register_engine
 from gi.repository import Gio
 
 
+def check_installed():
+    for attempt in range(20):
+        bus = IBus.Bus.new()
+        if bus.is_connected():
+            break
+        bus.destroy()
+        time.sleep(1)
+    else:
+        raise RuntimeError("The isolated IBus daemon did not start")
+
+    assert any(engine.get_name() == ENGINE for engine in bus.list_engines()), "IBus did not find the installed component"
+    assert bus.set_global_engine(ENGINE), "IBus could not activate the installed component"
+    for attempt in range(10):
+        engine = bus.get_global_engine()
+        if engine and engine.get_name() == ENGINE:
+            print("Installed IBus input source: OK")
+            return
+        time.sleep(1)
+    raise RuntimeError("IBus did not select the installed input source")
+
+
 def main():
     IBus.init()
+    if sys.argv[1:] == ["--installed"]:
+        check_installed()
+        return
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
     calls = []
     session = SimpleNamespace(
