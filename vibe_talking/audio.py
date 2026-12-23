@@ -6,11 +6,12 @@ import sounddevice as sd
 class Recorder:
     """流式麦克风录音器：start() 开始，stop() 返回 float32 波形"""
 
-    def __init__(self, sample_rate: int = 16000):
+    def __init__(self, sample_rate: int = 16000, device=None):
         self.sample_rate = sample_rate
         self.frames = []
         self.active = False
         self.stream = sd.InputStream(
+            device=device,
             samplerate=sample_rate,
             channels=1,
             dtype="float32",

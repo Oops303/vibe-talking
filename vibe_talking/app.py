@@ -38,13 +38,16 @@ def setup_logging():
 
 
 class VibeTalkingApp:
-    def __init__(self, cfg: Config):
+    def notify(self, status, text=""):
+        pass
+
+    def __init__(self, cfg: Config, device=None):
         from .audio import Recorder
         from .transcriber import Transcriber
 
         self.cfg = cfg
         self.transcriber = Transcriber(cfg)
-        self.recorder = Recorder(cfg.sample_rate)
+        self.recorder = Recorder(cfg.sample_rate) if device is None else Recorder(cfg.sample_rate, device)
         self._lock = threading.Lock()
         self._recording_key = None
         self._target = None
@@ -66,6 +69,7 @@ class VibeTalkingApp:
             self._target = focused_target()
             self.recorder.start()
             self._recording_key = key
+        self.notify("录音中")
         feedback.beep(880, 80)
         logger.info("● 录音中...")
 
@@ -81,19 +85,23 @@ class VibeTalkingApp:
             logger.info("录音结束：%.2f 秒", audio.size / self.cfg.sample_rate)
             if audio.size >= self.cfg.sample_rate * self.cfg.min_record_sec:
                 self._busy = True
+                self.notify("正在识别")
                 try:
                     threading.Thread(target=self._process, args=(audio, target), daemon=True).start()
                 except RuntimeError:
                     self._busy = False
                     logger.exception("无法启动识别线程")
+                    self.notify("识别启动失败")
                     feedback.beep(330, 180)
                 return
 
+        self.notify("录音过短")
         feedback.beep(330, 180)
         logger.info("（按住时间太短，请按住 %s 不放，说完再松开）",
                     " / ".join(h.upper() for h in self.cfg.hotkeys))
 
     def _process(self, audio, target):
+        text = ""
         try:
             t0 = time.perf_counter()
             text = self.transcriber.transcribe(audio)
@@ -102,15 +110,19 @@ class VibeTalkingApp:
                 logger.info("识别完成：%d 字符 (%.2fs)", len(text), dt)
                 if type_text(text, target, restore_delay=self.cfg.paste_restore_delay):
                     logger.info("已发送粘贴快捷键")
+                    self.notify(f"已发送粘贴 · {len(text)} 字", text)
                     feedback.beep(1320, 80)
                 else:
                     logger.info("焦点或剪贴板已变化，跳过粘贴")
+                    self.notify("未粘贴，请到首页复制", text)
                     feedback.beep(330, 180)
             else:
                 logger.info("（未识别到内容）")
+                self.notify("未识别到语音")
                 feedback.beep(330, 180)
         except Exception:
             logger.exception("识别/上屏失败")
+            self.notify("识别或输入失败", text)
             feedback.beep(330, 180)
         finally:
             with self._lock:
@@ -170,6 +182,7 @@ def main(argv=None):
 
     try:
         if args.check:
+            from . import desktop
             import keyboard  # noqa: F401
             import pyperclip  # noqa: F401
             from faster_whisper.vad import get_vad_model
@@ -179,6 +192,7 @@ def main(argv=None):
 
             check_cuda_libraries()
             get_vad_model()
+            desktop.check()
             print(f"vibe-talking {__version__}: OK")
             print(f"模型缓存：{cache_directory()}")
             return 0
@@ -190,6 +204,9 @@ def main(argv=None):
 
         logger.info("vibe-talking v%s 启动，配置文件：%s（%s）", __version__,
                     args.config, "存在" if os.path.isfile(args.config) else "不存在，使用默认值")
+        if not args.test and sys.platform == "win32":
+            from .desktop import launch
+            return launch(cfg)
         app = VibeTalkingApp(cfg)
         if args.test:
             self_test(app)

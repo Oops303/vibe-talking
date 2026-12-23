@@ -12,6 +12,7 @@ class Config:
     device: str = "cuda"
     compute_type: str = "auto"      # 优先采用 GPU 支持的 int8_float16
     language: str = "zh"             # zh / en / 留空则自动检测
+    punctuation: bool = True
     initial_prompt: str = "以下是普通话句子，请使用简体中文，标点符号使用逗号和句号。"
 
     # ---- 操作 ----

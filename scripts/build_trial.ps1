@@ -24,7 +24,7 @@ foreach ($component in @('cudnn', 'cublas', 'cuda_nvrtc')) {
     }
 }
 
-& $python -m PyInstaller --noconfirm --onedir --console --noupx --name vibe-talking `
+& $python -m PyInstaller --noconfirm --onedir --windowed --noupx --name vibe-talking `
     --distpath $dist --workpath $build --specpath $build `
     --exclude-module pytest `
     --collect-data faster_whisper --collect-binaries ctranslate2 @cudaBinaries `
@@ -43,8 +43,8 @@ foreach ($metadata in Get-ChildItem -LiteralPath $site -Directory -Filter 'nvidi
     }
 }
 for ($attempt = 1; $attempt -le 3; $attempt++) {
-    & (Join-Path $bundle 'vibe-talking.exe') --check
-    if ($LASTEXITCODE -eq 0) { break }
+    $check = Start-Process -FilePath (Join-Path $bundle 'vibe-talking.exe') -ArgumentList '--check' -Wait -PassThru -WindowStyle Hidden
+    if ($check.ExitCode -eq 0) { break }
     if ($attempt -eq 3) { throw 'The packaged executable failed its startup check.' }
     Start-Sleep -Seconds 2
 }

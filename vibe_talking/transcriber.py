@@ -40,4 +40,7 @@ class Transcriber:
             condition_on_previous_text=False,
         )
         text = "".join(s.text for s in segments)
-        return normalize_text(text)
+        result = normalize_text(text)
+        if not self.cfg.punctuation:
+            result = result.translate(str.maketrans("", "", "，。？！；：、,.!?;:"))
+        return result

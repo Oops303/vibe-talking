@@ -7,4 +7,4 @@ from .bootstrap import setup
 
 setup()  # 环境引导（OpenMP 兼容、GPU dll）
 
-__version__ = "0.2.4"
+__version__ = "0.3.2"
