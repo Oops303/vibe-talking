@@ -21,16 +21,19 @@ jobs:
         with:
           python-version: '3.13'
       - run: python scripts/release_version.py
-      - name: Build Windows ZIP
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build Windows WinUI Lite ZIP
         shell: pwsh
         run: |
           python -m venv .venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./scripts/build_trial.ps1
+          ./scripts/build_winui.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: vibe-talking-windows-x64
-          path: dist/vibe-talking-windows-x64.zip
+          path: dist/VibeTalking-*-Lite-win-x64.zip
           if-no-files-found: error
           compression-level: 0
 

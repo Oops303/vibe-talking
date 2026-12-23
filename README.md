@@ -2,7 +2,7 @@
 
 | 平台 | 安装产物 | 试用范围 |
 |---|---|---|
-| Windows | `vibe-talking-windows-x64.zip` | Windows 10/11 x64，NVIDIA CUDA。见下方。 |
+| Windows | `VibeTalking-0.4.0-Lite-win-x64.zip` | Windows 11 x64，NVIDIA CUDA。见下方。 |
 | macOS | `vibe-talking-macos-arm64.zip` | Apple Silicon、macOS 14+，Metal。[使用与构建](macos/README.md) |
 | Ubuntu | `vibe-talking_<版本>_amd64.deb` | Ubuntu 26.04、GNOME Wayland、NVIDIA CUDA。[使用与构建](ubuntu/README.md) |
 
@@ -17,19 +17,18 @@
 
 - 识别引擎：[faster-whisper](https://github.com/SYSTRAN/faster-whisper)（OpenAI Whisper 的 CTranslate2 加速实现）
 - 识别速度：约 1 秒（RTX 4050 + medium 模型，短句）
-- 系统要求：64 位 Windows 10/11、支持 CUDA 12 的 NVIDIA 显卡和驱动。源码版需要 Python 3.11+。
+- 系统要求：64 位 Windows 11、支持 CUDA 12 的 NVIDIA 显卡和驱动。源码版需要 Python 3.11+。
 
 ## 快速开始
 
 ### Windows 便携试用版
 
-1. 下载 `vibe-talking-windows-x64.zip` 并完整解压。如果从 GitHub Releases 下载，请在 Assets 里选这个 ZIP。
-2. 在可写目录双击 `vibe-talking.exe`。进入「模型管理」，点击「下载并启用」或对已有模型点击「启用」。首次下载需连接 Hugging Face。看到「就绪」后即可使用。试用版包含 CUDA 运行库，需要电脑已安装 NVIDIA 显卡驱动。
-3. 光标放在记事本等可编辑窗口里，按住 `F9` 说话，松开后等待粘贴。按 `Ctrl+Alt+Q` 退出。
-4. 关闭主窗口会最小化到托盘。右键托盘图标可切换模型、暂停或退出。按键会同时传给前台应用，如有冲突请在偏好设置里更改。
-5. 桌面设置保存在程序旁的 `desktop.ini`，优先于同名配置项。首页保留本次运行的最近一条结果，可手动复制或清空。历史默认关闭，开启后以明文保存到 `history.db`。请勿分享这些文件。
+1. 下载并完整解压 `VibeTalking-0.4.0-Lite-win-x64.zip`，启动 `VibeTalking.exe`。先退出其他版本，避免重复触发快捷键。
+2. 默认使用 Lite。它和完整版共用 WinUI 3 界面及 GPU 引擎。首次启动会尝试复用已有 NVIDIA 组件，缺失时经确认下载最多约 1.33 GB。
+3. 在「模型管理」下载并启用模型。看到「就绪」后，点击目标输入框，按住 F9 或右 Ctrl 说话，松开后等待粘贴。
+4. 关闭窗口会最小化到托盘。按 Ctrl+Alt+Q 退出。详见 [WinUI 试用与构建说明](windows/README.md)。
 
-### 从源码试用
+### 从源码试用旧版 Qt 界面
 
 安装 Python 3.11 或更新版本后，双击 `start.bat`。它会创建项目专用的 `.venv`、安装包含 CUDA 运行库的依赖并在控制台启动。初次配置成功后，可双击 `start.vbs` 在后台启动。
 
@@ -130,7 +129,7 @@ vibe-talking/            # 目录/仓库名：中横线
 3. 更新 `CHANGELOG.md` 与 `vibe_talking/__init__.py` 中的版本号（`pyproject.toml` 从此处自动读取）
 4. `git commit` + `git tag v0.x.y`
 
-在 Windows x64 上运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build_trial.ps1`，生成 `dist/vibe-talking-windows-x64.zip`。构建脚本会先运行打包后的 `--check`。发布前应在没有预装 Python 的 Windows 电脑上验证首次下载模型和实际录音粘贴。
+在 Windows x64 上运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build_winui.ps1`，生成 `dist/VibeTalking-0.4.0-Lite-win-x64.zip`。构建脚本会先运行打包后的 `--check`。发布前应在没有预装 Python 的 Windows 电脑上验证首次下载模型和实际录音粘贴。
 
 ### 测试
 ```bash

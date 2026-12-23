@@ -18,3 +18,5 @@ logs/
 
 # 模型缓存（如设置 HF_HOME 到项目内）
 .cache/
+windows/bin/
+windows/obj/
